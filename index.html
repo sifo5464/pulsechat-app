@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseChat</title>
+  <style>
+    :root {
+      --bg-servers: #111214;
+      --bg-sidebar: #1e2024;
+      --bg-chat: #18191c;
+      --bg-card: #26282d;
+      --bg-input: #2b2d31;
+      --border-color: #2b2d31;
+      --text-main: #f2f3f5;
+      --text-muted: #949ba4;
+      --accent: #5865f2;
+    }
+    body.light-theme {
+      --bg-servers: #e3e5e8;
+      --bg-sidebar: #f2f3f5;
+      --bg-chat: #ffffff;
+      --bg-card: #ebedef;
+      --bg-input: #ffffff;
+      --border-color: #d4d7dd;
+      --text-main: #1e1f22;
+      --text-muted: #5c5f66;
+      --accent: #5865f2;
+    }
+
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      background: var(--bg-chat);
+      color: var(--text-main);
+    }
+
+    .servers-bar {
+      width: 74px;
+      background: var(--bg-servers);
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      border-left: 1px solid var(--border-color);
+      overflow-y: auto;
+    }
+    .server-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      border: none;
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+      transition: 0.15s;
+    }
+    .server-btn:hover, .server-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 12px;
+    }
+    .add-server-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px dashed #23a55a;
+      background: var(--bg-sidebar);
+      color: #23a55a;
+      font-size: 22px;
+      cursor: pointer;
+    }
+    .add-server-btn:hover { background: #23a55a; color: #fff; }
+
+    .sidebar {
+      width: 300px;
+      background: var(--bg-sidebar);
+      padding: 14px;
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .brand-row { display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 18px; font-weight: bold; color: var(--accent); }
+    .settings-gear-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 5px 9px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .profile-card {
+      background: var(--bg-card);
+      padding: 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--border-color);
+    }
+    .avatar-wrap { position: relative; width: 48px; height: 48px; flex-shrink: 0; cursor: pointer; }
+    .avatar-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--bg-input);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 18px;
+    }
+    .cam-badge {
+      position: absolute;
+      bottom: -2px;
+      left: -2px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg-card);
+    }
+    .profile-info { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .profile-name-label { font-weight: bold; font-size: 14px; }
+    .status-select {
+      padding: 4px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 11px;
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+    .section-title { font-size: 12px; color: var(--text-muted); font-weight: bold; }
+    .mini-plus-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-plus-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .room-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+    .room-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 6px;
+      background: var(--bg-input);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: right;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+    .room-btn.active { background: var(--accent); color: #fff; }
+    .room-act-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      padding: 6px 6px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .room-act-btn:hover { color: var(--text-main); border-color: var(--accent); }
+
+    .add-friend-box { display: flex; gap: 6px; }
+    .add-friend-box input { padding: 6px 8px; font-size: 12px; }
+    .add-friend-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0 10px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    .user-item {
+      background: var(--bg-card);
+      padding: 8px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+    .recent-badge {
+      background: rgba(88, 101, 242, 0.22);
+      color: var(--accent);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10px;
+      margin-right: 4px;
+    }
+    .user-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .mini-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--bg-input);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+    .user-sub { font-size: 11px; color: var(--text-muted); }
+    .status-online { color: #23a55a; font-weight: bold; }
+    .action-btns { display: flex; gap: 4px; flex-shrink: 0; }
+    .dm-btn {
+      padding: 4px 7px;
+      border: none;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .invite-btn {
+      padding: 4px 7px;
+      border: none;
+      border-radius: 5px;
+      background: #23a55a;
+      color: #fff;
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .dm-btn:disabled, .invite-btn:disabled { background: #4e5058; cursor: not-allowed; opacity: 0.65; }
+    .remove-friend-btn {
+      padding: 4px 6px;
+      border: none;
+      border-radius: 5px;
+      background: #da373c;
+      color: #fff;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .invites-box { display: flex; flex-direction: column; gap: 6px; }
+    .invite-card {
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .invite-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .accept-btn { flex: 1; padding: 5px; border: none; border-radius: 5px; background: #23a55a; color: #fff; cursor: pointer; font-weight: bold; }
+    .decline-btn { flex: 1; padding: 5px; border: none; border-radius: 5px; background: #da373c; color: #fff; cursor: pointer; font-weight: bold; }
+
+    .chat-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .header {
+      padding: 12px 18px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .session-trigger-btn {
+      background: #23a55a;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .pinned-banner {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 8px 18px;
+      font-size: 12px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .pinned-banner.show { display: flex; }
+
+    .messages {
+      flex: 1;
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg-row { display: flex; align-items: flex-start; gap: 10px; max-width: 84%; }
+    .msg-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+    .msg { background: var(--bg-card); padding: 9px 12px; border-radius: 8px; position: relative; min-width: 180px; }
+    .msg-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mention-highlight {
+      background: rgba(88, 101, 242, 0.28);
+      color: #fff;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+    .reply-quote {
+      background: rgba(88, 101, 242, 0.16);
+      border-right: 3px solid var(--accent);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .msg-image {
+      max-width: 240px;
+      max-height: 200px;
+      border-radius: 6px;
+      margin-top: 6px;
+      display: block;
+    }
+
+    /* بطاقة الاستطلاع */
+    .poll-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 6px;
+    }
+    .poll-q { font-weight: bold; font-size: 13px; margin-bottom: 8px; }
+    .poll-opt-btn {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+    .poll-opt-btn:hover { border-color: var(--accent); }
+
+    /* بطاقة جلسة لعب */
+    .session-card {
+      background: var(--bg-input);
+      border: 1px solid #23a55a;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    .session-badge-open { color: #23a55a; font-weight: bold; }
+    .session-badge-closed { color: #da373c; font-weight: bold; }
+
+    .msg-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .tool-chip {
+      background: var(--bg-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .tool-chip:hover { color: var(--text-main); border-color: var(--accent); }
+    .reactions-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .reaction-pill {
+      background: rgba(88, 101, 242, 0.22);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 2px 7px;
+      font-size: 11px;
+    }
+    .sys-msg { font-size: 12px; color: var(--text-muted); text-align: center; }
+
+    .typing-bar {
+      padding: 4px 18px;
+      font-size: 11px;
+      color: var(--text-muted);
+      min-height: 22px;
+    }
+
+    .reply-preview-bar {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      padding: 6px 14px;
+      font-size: 12px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .reply-preview-bar.show { display: flex; }
+
+    .input-bar {
+      padding: 12px 14px;
+      background: var(--bg-sidebar);
+      display: flex;
+      gap: 8px;
+      border-top: 1px solid var(--border-color);
+      align-items: center;
+    }
+    input[type="text"], input:not([type]) {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      outline: none;
+    }
+    .attach-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 9px 12px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button.send {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .settings-modal {
+      width: 100%;
+      max-width: 720px;
+      height: 460px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      display: flex;
+      overflow: hidden;
+    }
+    .settings-nav {
+      width: 200px;
+      background: var(--bg-servers);
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-left: 1px solid var(--border-color);
+    }
+    .settings-tab-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      text-align: right;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .settings-tab-btn.active, .settings-tab-btn:hover { background: var(--bg-card); color: var(--text-main); }
+    .settings-content {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+    .settings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .close-modal-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .setting-row {
+      background: var(--bg-card);
+      padding: 12px 14px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .settings-footer {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+    .reset-btn { background: #da373c; color: #fff; border: none; border-radius: 6px; padding: 8px 12px; cursor: pointer; font-size: 12px; }
+    .save-settings-btn { background: #23a55a; color: #fff; border: none; border-radius: 6px; padding: 8px 16px; cursor: pointer; font-size: 13px; font-weight: bold; }
+
+    .quick-modal-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .quick-modal-title { font-size: 15px; font-weight: bold; }
+    .quick-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <nav class="servers-bar" id="servers-bar">
+    <button class="add-server-btn" id="add-server-btn" title="إنشاء سيرفر جديد">+</button>
+  </nav>
+
+  <aside class="sidebar">
+    <div class="brand-row">
+      <div class="brand" id="server-name-title">PulseChat</div>
+      <button type="button" class="settings-gear-btn" id="open-settings-btn">⚙ إعدادات</button>
+    </div>
+
+    <div class="profile-card">
+      <div class="avatar-wrap" id="avatar-trigger" title="تغيير صورة البروفايل">
+        <div id="my-avatar-box" class="avatar-img">س</div>
+        <div class="cam-badge">✎</div>
+      </div>
+      <input type="file" id="avatar-file" accept="image/*" style="display: none;" />
+      <div class="profile-info">
+        <div class="profile-name-label" id="sidebar-username-display">سيفو</div>
+        <select id="my-status-select" class="status-select">
+          <option value="🟢 متاح">🟢 متاح</option>
+          <option value="🎮 يلعب ماينكرافت">🎮 يلعب ماينكرافت</option>
+          <option value="⛔ مشغول">⛔ مشغول</option>
+          <option value="🌙 بعيد">🌙 بعيد</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-header-row">
+      <div class="section-title">الغرف</div>
+      <button type="button" class="mini-plus-btn" id="add-room-btn">+ غرفة</button>
+    </div>
+    <div id="rooms-list"></div>
+
+    <div class="section-title">الدعوات الواردة</div>
+    <div class="invites-box" id="invites-box"></div>
+
+    <div class="section-title">أصدقائي</div>
+    <div class="add-friend-box">
+      <input id="friend-name-input" placeholder="اسم صديق لإضافته..." autocomplete="off" />
+      <button type="button" class="add-friend-btn" id="add-friend-btn">إضافة</button>
+    </div>
+    <div id="friends-list"></div>
+
+    <div class="section-title">المتصلون الآن</div>
+    <div id="users-list"></div>
+  </aside>
+
+  <main class="chat-area">
+    <div class="header">
+      <div>
+        <strong id="room-title"># عام</strong>
+        <span id="room-subtitle" class="user-sub" style="margin-right: 8px;"></span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <button type="button" class="session-trigger-btn" id="create-session-btn">🎮 جلسة لعب</button>
+        <span id="status" style="font-size: 12px; color: #23a55a;">متصل</span>
+      </div>
+    </div>
+
+    <div class="pinned-banner" id="pinned-banner">
+      <div id="pinned-text"></div>
+      <button type="button" class="tool-chip" id="unpin-btn">إلغاء التثبيت</button>
+    </div>
+
+    <div class="messages" id="messages"></div>
+    <div class="typing-bar" id="typing-bar"></div>
+
+    <div class="reply-preview-bar" id="reply-preview-bar">
+      <span id="reply-preview-text"></span>
+      <button type="button" class="tool-chip" id="cancel-reply-btn">✕ إلغاء الرد</button>
+    </div>
+
+    <form class="input-bar" id="chat-form">
+      <input type="file" id="chat-image-file" accept="image/*" style="display: none;" />
+      <button type="button" class="attach-btn" id="attach-image-btn" title="إرسال صورة">📷</button>
+      <input id="msg-input" placeholder="اكتب رسالة أو /poll سؤال | خيار1 | خيار2..." autocomplete="off" />
+      <button class="send" type="submit">إرسال</button>
+    </form>
+  </main>
+
+  <!-- نافذة إنشاء موحدة -->
+  <div class="modal-backdrop" id="quick-create-modal">
+    <div class="quick-modal-box">
+      <div class="quick-modal-title" id="quick-modal-title">إنشاء</div>
+      <input id="quick-name-input" placeholder="اكتب الاسم هنا..." autocomplete="off" />
+      <input id="quick-pass-input" placeholder="كلمة مرور للغرفة (اختياري)" autocomplete="off" style="display: none;" />
+      <div class="quick-modal-actions">
+        <button type="button" class="close-modal-btn" id="quick-cancel-btn">إلغاء</button>
+        <button type="button" class="save-settings-btn" id="quick-confirm-btn">إنشاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الإعدادات -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="settings-modal">
+      <div class="settings-nav">
+        <div class="section-title" style="margin-bottom: 6px;">إعدادات التطبيق</div>
+        <button type="button" class="settings-tab-btn active" data-tab="account">حسابي</button>
+        <button type="button" class="settings-tab-btn" data-tab="appearance">المظهر</button>
+        <button type="button" class="settings-tab-btn" data-tab="chat">الدردشة والإشعارات</button>
+      </div>
+      <div class="settings-content">
+        <div>
+          <div class="settings-header">
+            <strong id="settings-tab-title">حسابي</strong>
+            <button type="button" class="close-modal-btn" id="close-settings-btn">✕ إغلاق</button>
+          </div>
+          <div id="tab-account">
+            <div class="setting-row">
+              <div><strong>اسم العرض</strong><div class="user-sub">الاسم الذي يظهر في الغرف والدعوات</div></div>
+              <input id="settings-username-input" style="max-width: 210px;" />
+            </div>
+            <div class="setting-row">
+              <div><strong>صورة البروفايل</strong><div class="user-sub">تغيير صورتك الشخصية</div></div>
+              <button type="button" class="invite-btn" id="settings-pick-avatar-btn" style="padding: 8px 12px;">اختيار صورة</button>
+            </div>
+          </div>
+          <div id="tab-appearance" style="display: none;">
+            <div class="setting-row">
+              <div><strong>مظهر التطبيق</strong><div class="user-sub">داكن أو فاتح</div></div>
+              <select id="settings-theme-select" style="padding: 8px; border-radius: 6px; background: var(--bg-input); color: var(--text-main);">
+                <option value="dark">داكن</option>
+                <option value="light">فاتح</option>
+              </select>
+            </div>
+          </div>
+          <div id="tab-chat" style="display: none;">
+            <div class="setting-row">
+              <div><strong>الإرسال بزر Enter</strong></div>
+              <input type="checkbox" id="settings-enter-send" checked />
+            </div>
+            <div class="setting-row">
+              <div><strong>صوت الإشعارات</strong></div>
+              <input type="checkbox" id="settings-sound-enabled" checked />
+            </div>
+          </div>
+        </div>
+        <div class="settings-footer">
+          <button type="button" class="reset-btn" id="reset-settings-btn">استعادة الافتراضي</button>
+          <button type="button" class="save-settings-btn" id="save-settings-btn">حفظ الإعدادات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let currentServerId = "main";
+    let currentRoom = "عام";
+    let inDmMode = false;
+    let activeDmTargetId = null;
+    let serversList = [];
+    let latestOnlineUsers = [];
+    let activeReply = null;
+    let quickCreateMode = null; // "server" | "room" | "rename-room" | "session"
+    let roomToRename = null;
+    let typingTimeout = null;
+    const typingUsers = new Map(); // userId -> username
+    const messageReactions = new Map();
+    const pollsData = new Map(); // msgId -> poll obj
+    const sessionsData = new Map(); // msgId -> session obj
+
+    const DEFAULT_SETTINGS = {
+      username: "سيفو",
+      theme: "dark",
+      enterToSend: true,
+      soundEnabled: true,
+      status: "🟢 متاح"
+    };
+
+    function loadSettings() {
+      try {
+        return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem("pulsechat_settings") || "{}") };
+      } catch {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function loadFriends() {
+      try {
+        const arr = JSON.parse(localStorage.getItem("pulsechat_friends") || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function loadRecentContacts() {
+      try {
+        const arr = JSON.parse(localStorage.getItem("pulsechat_recent_contacts") || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    let settings = loadSettings();
+    let myFriends = loadFriends();
+    let recentContacts = loadRecentContacts();
+    let myAvatar = localStorage.getItem("pulsechat_avatar") || "";
+
+    const serversBarEl = document.getElementById("servers-bar");
+    const addServerBtn = document.getElementById("add-server-btn");
+    const serverNameTitleEl = document.getElementById("server-name-title");
+    const roomsListEl = document.getElementById("rooms-list");
+    const messagesEl = document.getElementById("messages");
+    const typingBarEl = document.getElementById("typing-bar");
+    const roomTitleEl = document.getElementById("room-title");
+    const roomSubtitleEl = document.getElementById("room-subtitle");
+    const sidebarUsernameEl = document.getElementById("sidebar-username-display");
+    const myStatusSelect = document.getElementById("my-status-select");
+    const msgInput = document.getElementById("msg-input");
+    const friendNameInput = document.getElementById("friend-name-input");
+    const friendsListEl = document.getElementById("friends-list");
+    const usersListEl = document.getElementById("users-list");
+    const invitesBoxEl = document.getElementById("invites-box");
+    const avatarFileInput = document.getElementById("avatar-file");
+    const myAvatarBox = document.getElementById("my-avatar-box");
+    const pinnedBannerEl = document.getElementById("pinned-banner");
+    const pinnedTextEl = document.getElementById("pinned-text");
+    const replyPreviewBarEl = document.getElementById("reply-preview-bar");
+    const replyPreviewTextEl = document.getElementById("reply-preview-text");
+
+    const quickModal = document.getElementById("quick-create-modal");
+    const quickModalTitle = document.getElementById("quick-modal-title");
+    const quickNameInput = document.getElementById("quick-name-input");
+    const quickPassInput = document.getElementById("quick-pass-input");
+    const quickConfirmBtn = document.getElementById("quick-confirm-btn");
+
+    function playBeep(freq = 640) {
+      if (!settings.soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.value = 0.04;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 110);
+      } catch {}
+    }
+
+    function markRecentContact(name) {
+      if (!name) return;
+      recentContacts = [name, ...recentContacts.filter((n) => n !== name)].slice(0, 10);
+      localStorage.setItem("pulsechat_recent_contacts", JSON.stringify(recentContacts));
+      renderFriendsAndUsers();
+    }
+
+    function syncProfileUI() {
+      sidebarUsernameEl.textContent = settings.username || "مستخدم";
+      myStatusSelect.value = settings.status || "🟢 متاح";
+      const initial = (settings.username || "م").trim().charAt(0).toUpperCase() || "م";
+      if (myAvatar) {
+        myAvatarBox.innerHTML = `<img src="${myAvatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
+      } else {
+        myAvatarBox.textContent = initial;
+      }
+      document.body.classList.toggle("light-theme", settings.theme === "light");
+    }
+
+    myStatusSelect.addEventListener("change", () => {
+      settings.status = myStatusSelect.value;
+      localStorage.setItem("pulsechat_settings", JSON.stringify(settings));
+      socket.emit("update-profile", { status: settings.status });
+    });
+
+    function saveFriends() {
+      localStorage.setItem("pulsechat_friends", JSON.stringify(myFriends));
+    }
+
+    function addFriendByName(rawName) {
+      const clean = (rawName || "").trim();
+      if (!clean || clean === (settings.username || "").trim()) return;
+      if (!myFriends.includes(clean)) {
+        myFriends.push(clean);
+        saveFriends();
+        renderFriendsAndUsers();
+      }
+      friendNameInput.value = "";
+    }
+
+    function removeFriendByName(name) {
+      myFriends = myFriends.filter((f) => f !== name);
+      saveFriends();
+      renderFriendsAndUsers();
+    }
+
+    document.getElementById("add-friend-btn").addEventListener("click", () => addFriendByName(friendNameInput.value));
+
+    function openQuickModal(mode, extra = null) {
+      quickCreateMode = mode;
+      roomToRename = extra;
+      quickNameInput.value = mode === "rename-room" ? (extra || "") : "";
+      quickPassInput.value = "";
+      quickPassInput.style.display = "none";
+
+      if (mode === "server") {
+        quickModalTitle.textContent = "إنشاء سيرفر جديد";
+        quickNameInput.placeholder = "اكتب اسم السيرفر...";
+      } else if (mode === "room") {
+        quickModalTitle.textContent = "إنشاء غرفة جديدة";
+        quickNameInput.placeholder = "اكتب اسم الغرفة...";
+        quickPassInput.style.display = "block";
+      } else if (mode === "rename-room") {
+        quickModalTitle.textContent = `إعادة تسمية #${extra}`;
+        quickNameInput.placeholder = "اكتب الاسم الجديد للغرفة...";
+      } else if (mode === "session") {
+        quickModalTitle.textContent = "إنشاء بطاقة جلسة لعب";
+        quickNameInput.placeholder = "اسم اللعبة (مثال: ماينكرافت أو جاتا)...";
+      }
+
+      quickModal.classList.add("open");
+      setTimeout(() => quickNameInput.focus(), 50);
+    }
+
+    function closeQuickModal() {
+      quickModal.classList.remove("open");
+      quickCreateMode = null;
+      roomToRename = null;
+    }
+
+    addServerBtn.addEventListener("click", () => openQuickModal("server"));
+    document.getElementById("add-room-btn").addEventListener("click", () => openQuickModal("room"));
+    document.getElementById("create-session-btn").addEventListener("click", () => openQuickModal("session"));
+    document.getElementById("quick-cancel-btn").addEventListener("click", closeQuickModal);
+    quickModal.addEventListener("click", (e) => {
+      if (e.target === quickModal) closeQuickModal();
+    });
+
+    function submitQuickCreate() {
+      const nameVal = quickNameInput.value.trim();
+      if (!nameVal) return;
+
+      if (quickCreateMode === "server") {
+        socket.emit("create-server", nameVal);
+      } else if (quickCreateMode === "room") {
+        socket.emit("create-room", {
+          serverId: currentServerId,
+          roomName: nameVal,
+          password: quickPassInput.value.trim()
+        });
+      } else if (quickCreateMode === "rename-room" && roomToRename) {
+        socket.emit("rename-room", {
+          serverId: currentServerId,
+          oldName: roomToRename,
+          newName: nameVal
+        });
+      } else if (quickCreateMode === "session") {
+        const srvObj = serversList.find((s) => s.id === currentServerId);
+        socket.emit("chat-message", {
+          text: "",
+          gameSession: {
+            game: nameVal,
+            serverId: currentServerId,
+            serverName: srvObj ? srvObj.name : "سيرفر",
+            room: currentRoom
+          }
+        });
+      }
+      closeQuickModal();
+    }
+
+    quickConfirmBtn.addEventListener("click", submitQuickCreate);
+    quickNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); submitQuickCreate(); }
+    });
+    quickPassInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); submitQuickCreate(); }
+    });
+
+    function joinLocation(password = "", bypassPassword = false) {
+      inDmMode = false;
+      activeDmTargetId = null;
+      typingUsers.clear();
+      renderTyping();
+      socket.emit("join-location", {
+        username: settings.username || "مستخدم",
+        serverId: currentServerId,
+        room: currentRoom,
+        avatar: myAvatar,
+        status: settings.status,
+        password,
+        bypassPassword
+      });
+    }
+
+    socket.on("room-password-required", ({ serverId, room }) => {
+      const pass = prompt(`الغرفة #${room} محمية بكلمة مرور. أدخل كلمة المرور:`);
+      if (pass !== null) {
+        currentServerId = serverId;
+        currentRoom = room;
+        joinLocation(pass, false);
+      }
+    });
+
+    socket.on("room-error", (msg) => alert(msg));
+
+    socket.on("room-created", ({ serverId, roomName }) => {
+      currentServerId = serverId;
+      currentRoom = roomName;
+      messagesEl.innerHTML = "";
+      joinLocation("", true);
+    });
+
+    function renderServers() {
+      serversBarEl.querySelectorAll(".server-btn").forEach((el) => el.remove());
+      serversList.forEach((srv) => {
+        const btn = document.createElement("button");
+        btn.className = "server-btn" + (!inDmMode && srv.id === currentServerId ? " active" : "");
+        btn.title = srv.name;
+        btn.textContent = srv.name.slice(0, 6);
+        btn.addEventListener("click", () => {
+          currentServerId = srv.id;
+          currentRoom = srv.rooms[0] ? srv.rooms[0].name : "عام";
+          messagesEl.innerHTML = "";
+          joinLocation();
+          renderServers();
+          renderRooms(srv);
+        });
+        serversBarEl.insertBefore(btn, addServerBtn);
+      });
+    }
+
+    function renderRooms(srv) {
+      if (!srv) return;
+      serverNameTitleEl.textContent = srv.name;
+      roomsListEl.innerHTML = "";
+      srv.rooms.forEach((r) => {
+        const row = document.createElement("div");
+        row.className = "room-row";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "room-btn" + (!inDmMode && r.name === currentRoom ? " active" : "");
+        btn.innerHTML = `<span># ${r.name}</span><span>${r.locked ? "🔒" : ""}</span>`;
+        btn.addEventListener("click", () => {
+          currentServerId = srv.id;
+          currentRoom = r.name;
+          messagesEl.innerHTML = "";
+          joinLocation();
+          renderServers();
+          renderRooms(srv);
+        });
+        row.appendChild(btn);
+
+        if (r.name !== "عام") {
+          const renBtn = document.createElement("button");
+          renBtn.type = "button";
+          renBtn.className = "room-act-btn";
+          renBtn.title = "إعادة تسمية الغرفة";
+          renBtn.textContent = "✎";
+          renBtn.addEventListener("click", () => openQuickModal("rename-room", r.name));
+          row.appendChild(renBtn);
+
+          if (srv.rooms.length > 1) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "room-act-btn";
+            delBtn.title = "حذف الغرفة";
+            delBtn.textContent = "🗑";
+            delBtn.addEventListener("click", () => {
+              socket.emit("delete-room", { serverId: srv.id, roomName: r.name });
+            });
+            row.appendChild(delBtn);
+          }
+        }
+
+        roomsListEl.appendChild(row);
+      });
+    }
+
+    socket.on("servers-update", (list) => {
+      serversList = list;
+      renderServers();
+      const activeSrv = serversList.find((s) => s.id === currentServerId) || serversList[0];
+      if (activeSrv) renderRooms(activeSrv);
+    });
+
+    socket.on("server-created", (srv) => {
+      currentServerId = srv.id;
+      currentRoom = srv.rooms[0] ? srv.rooms[0].name : "عام";
+      messagesEl.innerHTML = "";
+      joinLocation();
+      renderServers();
+      renderRooms(srv);
+    });
+
+    function updatePinnedBanner(pinned) {
+      if (pinned) {
+        pinnedTextEl.innerHTML = `📌 <strong>رسالة مثبتة (${pinned.user}):</strong> ${pinned.text}`;
+        pinnedBannerEl.classList.add("show");
+      } else {
+        pinnedBannerEl.classList.remove("show");
+      }
+    }
+
+    document.getElementById("unpin-btn").addEventListener("click", () => socket.emit("unpin-message"));
+    socket.on("pinned-updated", updatePinnedBanner);
+
+    socket.on("active-location", ({ server, room, pinned }) => {
+      inDmMode = false;
+      activeDmTargetId = null;
+      currentServerId = server.id;
+      currentRoom = room;
+      roomTitleEl.textContent = `# ${currentRoom}`;
+      roomSubtitleEl.textContent = `(${server.name})`;
+      updatePinnedBanner(pinned);
+      renderServers();
+      renderRooms(server);
+    });
+
+    socket.on("dm-opened", ({ targetId, targetName, targetStatus, pinned }) => {
+      inDmMode = true;
+      activeDmTargetId = targetId;
+      typingUsers.clear();
+      renderTyping();
+      messagesEl.innerHTML = "";
+      roomTitleEl.textContent = `💬 محادثة خاصة مع ${targetName}`;
+      roomSubtitleEl.textContent = targetStatus;
+      markRecentContact(targetName);
+      updatePinnedBanner(pinned);
+      renderServers();
+      const activeSrv = serversList.find((s) => s.id === currentServerId);
+      if (activeSrv) renderRooms(activeSrv);
+      addSystemMessage(`بدأت محادثة خاصة مباشرة مع ${targetName}`);
+    });
+
+    socket.on("dm-notification", ({ fromName, preview }) => {
+      playBeep(820);
+      markRecentContact(fromName);
+      addSystemMessage(`📩 رسالة خاصة من ${fromName}: "${preview}" — افتحها من قائمة أصدقائك`);
+    });
+
+    socket.on("mention-alert", ({ fromName, locationText, text }) => {
+      playBeep(880);
+      addSystemMessage(`🔔 ذكرك ${fromName} في (${locationText}): "${text}"`);
+    });
+
+    // مؤشر يكتب الآن
+    function renderTyping() {
+      const names = Array.from(typingUsers.values());
+      if (names.length === 0) {
+        typingBarEl.textContent = "";
+      } else {
+        typingBarEl.textContent = `${names.join(" و ")} يكتب الآن...`;
+      }
+    }
+
+    socket.on("user-typing", ({ userId, username, isTyping }) => {
+      if (isTyping) typingUsers.set(userId, username);
+      else typingUsers.delete(userId);
+      renderTyping();
+    });
+
+    msgInput.addEventListener("input", () => {
+      socket.emit("typing", true);
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => socket.emit("typing", false), 1200);
+    });
+
+    // تحليل أمر /poll
+    function parsePollCommand(raw) {
+      if (!raw.startsWith("/poll ")) return null;
+      const parts = raw.slice(6).split("|").map((p) => p.trim()).filter(Boolean);
+      if (parts.length < 3) return null;
+      return {
+        question: parts[0],
+        options: parts.slice(1)
+      };
+    }
+
+    function formatMentions(str) {
+      const escaped = str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return escaped.replace(/(@[^\s@]+)/g, `<span class="mention-highlight">$1</span>`);
+    }
+
+    function setReply(user, text) {
+      activeReply = { user, text: text || "📷 صورة" };
+      replyPreviewTextEl.textContent = `الرد على ${activeReply.user}: ${activeReply.text}`;
+      replyPreviewBarEl.classList.add("show");
+      msgInput.focus();
+    }
+
+    function clearReply() {
+      activeReply = null;
+      replyPreviewBarEl.classList.remove("show");
+    }
+
+    document.getElementById("cancel-reply-btn").addEventListener("click", clearReply);
+
+    function submitChatMessage(imageDataUrl = "") {
+      const rawText = msgInput.value.trim();
+      if (!rawText && !imageDataUrl) return;
+
+      const parsedPoll = parsePollCommand(rawText);
+      if (parsedPoll) {
+        socket.emit("chat-message", { text: "", poll: parsedPoll, replyTo: activeReply });
+      } else {
+        socket.emit("chat-message", {
+          text: rawText,
+          image: imageDataUrl,
+          replyTo: activeReply
+        });
+      }
+
+      socket.emit("typing", false);
+      msgInput.value = "";
+      clearReply();
+    }
+
+    document.getElementById("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitChatMessage();
+    });
+
+    msgInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && settings.enterToSend) {
+        e.preventDefault();
+        submitChatMessage();
+      }
+    });
+
+    const chatImageInput = document.getElementById("chat-image-file");
+    document.getElementById("attach-image-btn").addEventListener("click", () => chatImageInput.click());
+    chatImageInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => submitChatMessage(reader.result);
+      reader.readAsDataURL(file);
+      chatImageInput.value = "";
+    });
+
+    function addSystemMessage(text) {
+      const div = document.createElement("div");
+      div.className = "sys-msg";
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function renderPollBox(msgId) {
+      const poll = pollsData.get(msgId);
+      const container = document.getElementById(`poll-${msgId}`);
+      if (!poll || !container) return;
+
+      const totalVotes = Object.keys(poll.votes).length;
+      const counts = poll.options.map((_, idx) =>
+        Object.values(poll.votes).filter((v) => v === idx).length
+      );
+
+      container.innerHTML = `
+        <div class="poll-q">📊 ${poll.question}</div>
+        ${poll.options.map((opt, idx) => {
+          const c = counts[idx];
+          const pct = totalVotes > 0 ? Math.round((c / totalVotes) * 100) : 0;
+          return `
+            <button type="button" class="poll-opt-btn" data-opt="${idx}">
+              <span>${opt}</span>
+              <span>${c} صوت (${pct}%)</span>
+            </button>
+          `;
+        }).join("")}
+        <div class="user-sub">إجمالي الأصوات: ${totalVotes}</div>
+      `;
+
+      container.querySelectorAll(".poll-opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          socket.emit("vote-poll", { msgId, optionIndex: Number(btn.dataset.opt) });
+        });
+      });
+    }
+
+    function renderSessionCard(msgId) {
+      const s = sessionsData.get(msgId);
+      const container = document.getElementById(`session-${msgId}`);
+      if (!s || !container) return;
+
+      container.innerHTML = `
+        <div><strong>🎮 جلسة لعب: ${s.game}</strong></div>
+        <div class="user-sub">المكان: ${s.serverName} / #${s.room}</div>
+        <div style="margin-top: 4px;">
+          الحالة: <span class="${s.closed ? "session-badge-closed" : "session-badge-open"}">${s.closed ? "مكتملة / مغلقة" : "مفتوحة للانضمام"}</span>
+        </div>
+        <div style="display: flex; gap: 6px; margin-top: 8px;">
+          <button type="button" class="invite-btn join-session-btn" ${s.closed ? "disabled" : ""}>انضمام للغرفة</button>
+          <button type="button" class="tool-chip toggle-session-btn">${s.closed ? "فتح الجلسة" : "إغلاق الجلسة"}</button>
+        </div>
+      `;
+
+      container.querySelector(".join-session-btn")?.addEventListener("click", () => {
+        currentServerId = s.serverId;
+        currentRoom = s.room;
+        messagesEl.innerHTML = "";
+        joinLocation("", true);
+      });
+
+      container.querySelector(".toggle-session-btn")?.addEventListener("click", () => {
+        socket.emit("toggle-session-status", { msgId });
+      });
+    }
+
+    socket.on("chat-message", ({ msgId, senderId, user, avatar, text, image, replyTo, poll, gameSession, time }) => {
+      if (senderId !== socket.id) playBeep(580);
+      if (poll) pollsData.set(msgId, poll);
+      if (gameSession) sessionsData.set(msgId, gameSession);
+
+      const row = document.createElement("div");
+      row.className = "msg-row";
+      row.dataset.msgId = msgId;
+
+      const initial = (user || "م").trim().charAt(0).toUpperCase();
+      const avatarHtml = avatar
+        ? `<img src="${avatar}" class="msg-avatar" />`
+        : `<div class="msg-avatar">${initial}</div>`;
+
+      const replyHtml = replyTo
+        ? `<div class="reply-quote">رداً على <strong>${replyTo.user}</strong>: ${replyTo.text}</div>`
+        : "";
+
+      const imgHtml = image ? `<img src="${image}" class="msg-image" />` : "";
+      const isMine = senderId === socket.id;
+
+      row.innerHTML = `
+        ${avatarHtml}
+        <div class="msg">
+          <div class="msg-meta"><strong>${user}</strong> • ${time} <span class="edited-tag" id="edited-${msgId}"></span></div>
+          ${replyHtml}
+          ${text ? `<div class="msg-text-body" id="msg-text-${msgId}">${formatMentions(text)}</div>` : ""}
+          ${imgHtml}
+          ${poll ? `<div class="poll-box" id="poll-${msgId}"></div>` : ""}
+          ${gameSession ? `<div class="session-card" id="session-${msgId}"></div>` : ""}
+          <div class="reactions-bar" id="reacts-${msgId}"></div>
+          <div class="msg-tools">
+            <button type="button" class="tool-chip react-btn" data-emoji="👍">👍</button>
+            <button type="button" class="tool-chip react-btn" data-emoji="❤️">❤️</button>
+            <button type="button" class="tool-chip react-btn" data-emoji="😂">😂</button>
+            <button type="button" class="tool-chip react-btn" data-emoji="🔥">🔥</button>
+            <button type="button" class="tool-chip reply-btn">رد</button>
+            <button type="button" class="tool-chip pin-btn">📌 تثبيت</button>
+            ${isMine && text ? `<button type="button" class="tool-chip edit-msg-btn">تعديل</button>` : ""}
+            ${isMine ? `<button type="button" class="tool-chip del-msg-btn">حذف</button>` : ""}
+          </div>
+        </div>
+      `;
+
+      row.querySelectorAll(".react-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          socket.emit("react-message", { msgId, emoji: btn.dataset.emoji });
+        });
+      });
+
+      row.querySelector(".reply-btn").addEventListener("click", () => setReply(user, text));
+      row.querySelector(".pin-btn").addEventListener("click", () => socket.emit("pin-message", { user, text }));
+
+      row.querySelector(".edit-msg-btn")?.addEventListener("click", () => {
+        const updated = prompt("عدّل نص الرسالة:", text);
+        if (updated && updated.trim()) {
+          socket.emit("edit-message", { msgId, newText: updated.trim() });
+        }
+      });
+
+      row.querySelector(".del-msg-btn")?.addEventListener("click", () => {
+        socket.emit("delete-message", { msgId });
+      });
+
+      messagesEl.appendChild(row);
+      if (poll) renderPollBox(msgId);
+      if (gameSession) renderSessionCard(msgId);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    });
+
+    socket.on("message-edited", ({ msgId, newText }) => {
+      const bodyEl = document.getElementById(`msg-text-${msgId}`);
+      if (bodyEl) bodyEl.innerHTML = formatMentions(newText);
+      const tagEl = document.getElementById(`edited-${msgId}`);
+      if (tagEl) tagEl.textContent = "(معدّلة)";
+    });
+
+    socket.on("message-deleted", ({ msgId }) => {
+      const row = messagesEl.querySelector(`.msg-row[data-msg-id="${msgId}"]`);
+      if (row) row.remove();
+    });
+
+    socket.on("poll-voted", ({ msgId, voterId, optionIndex }) => {
+      const poll = pollsData.get(msgId);
+      if (!poll) return;
+      poll.votes[voterId] = optionIndex;
+      renderPollBox(msgId);
+    });
+
+    socket.on("session-status-toggled", ({ msgId }) => {
+      const s = sessionsData.get(msgId);
+      if (!s) return;
+      s.closed = !s.closed;
+      renderSessionCard(msgId);
+    });
+
+    socket.on("message-reaction", ({ msgId, emoji }) => {
+      const current = messageReactions.get(msgId) || {};
+      current[emoji] = (current[emoji] || 0) + 1;
+      messageReactions.set(msgId, current);
+
+      const bar = document.getElementById(`reacts-${msgId}`);
+      if (!bar) return;
+      bar.innerHTML = Object.entries(current)
+        .map(([em, count]) => `<span class="reaction-pill">${em} ${count}</span>`)
+        .join("");
+    });
+
+    socket.on("system-message", addSystemMessage);
+
+    // الأصدقاء مع ترتيب التواصل الأخير في الأعلى
+    function renderFriendsAndUsers() {
+      const others = latestOnlineUsers.filter((u) => u.id !== socket.id);
+      const orderedFriends = [...myFriends].sort((a, b) => {
+        const idxA = recentContacts.indexOf(a);
+        const idxB = recentContacts.indexOf(b);
+        if (idxA === -1 && idxB === -1) return 0;
+        if (idxA === -1) return 1;
+        if (idxB === -1) return -1;
+        return idxA - idxB;
+      });
+
+      friendsListEl.innerHTML = "";
+      if (orderedFriends.length === 0) {
+        friendsListEl.innerHTML = `<div class="user-sub">لم تضف أصدقاء بعد.</div>`;
+      } else {
+        orderedFriends.forEach((friendName) => {
+          const onlineMatch = others.find((u) => u.username === friendName);
+          const isRecent = recentContacts.includes(friendName);
+          const initial = (friendName || "ص").trim().charAt(0).toUpperCase();
+          const avatarHtml = onlineMatch && onlineMatch.avatar
+            ? `<img src="${onlineMatch.avatar}" class="mini-avatar" />`
+            : `<div class="mini-avatar">${initial}</div>`;
+
+          const row = document.createElement("div");
+          row.className = "user-item";
+          row.innerHTML = `
+            <div class="user-left">
+              ${avatarHtml}
+              <div>
+                <div><strong>${friendName}</strong>${isRecent ? `<span class="recent-badge">أخيرًا</span>` : ""}</div>
+                <div class="user-sub ${onlineMatch ? "status-online" : ""}">
+                  ${onlineMatch ? `${onlineMatch.status} • #${onlineMatch.room}` : "غير متصل"}
+                </div>
+              </div>
+            </div>
+            <div class="action-btns">
+              <button class="dm-btn" ${onlineMatch ? "" : "disabled"} title="محادثة خاصة">خاص</button>
+              <button class="invite-btn" ${onlineMatch && !inDmMode ? "" : "disabled"} title="دعوة للغرفة">دعوة</button>
+              <button class="remove-friend-btn" title="إزالة">✕</button>
+            </div>
+          `;
+
+          if (onlineMatch) {
+            row.querySelector(".dm-btn").addEventListener("click", () => {
+              markRecentContact(friendName);
+              socket.emit("open-dm", { targetId: onlineMatch.id });
+            });
+            row.querySelector(".invite-btn").addEventListener("click", () => {
+              markRecentContact(friendName);
+              socket.emit("send-invite", { targetId: onlineMatch.id, serverId: currentServerId, room: currentRoom });
+              addSystemMessage(`تم إرسال دعوة إلى ${friendName} للانضمام إلى #${currentRoom}`);
+            });
+          }
+          row.querySelector(".remove-friend-btn").addEventListener("click", () => removeFriendByName(friendName));
+          friendsListEl.appendChild(row);
+        });
+      }
+
+      usersListEl.innerHTML = "";
+      if (others.length === 0) {
+        usersListEl.innerHTML = `<div class="user-sub">لا يوجد متصلون آخرون حالياً</div>`;
+      } else {
+        others.forEach((u) => {
+          const alreadyFriend = myFriends.includes(u.username);
+          const initial = (u.username || "م").trim().charAt(0).toUpperCase();
+          const avatarHtml = u.avatar
+            ? `<img src="${u.avatar}" class="mini-avatar" />`
+            : `<div class="mini-avatar">${initial}</div>`;
+
+          const row = document.createElement("div");
+          row.className = "user-item";
+          row.innerHTML = `
+            <div class="user-left">
+              ${avatarHtml}
+              <div>
+                <div><strong>${u.username}</strong></div>
+                <div class="user-sub">${u.status} • #${u.room}</div>
+              </div>
+            </div>
+            <div class="action-btns">
+              ${alreadyFriend ? "" : `<button class="dm-btn add-online-friend">+ صديق</button>`}
+              <button class="invite-btn" ${inDmMode ? "disabled" : ""}>دعوة</button>
+            </div>
+          `;
+          const addBtn = row.querySelector(".add-online-friend");
+          if (addBtn) addBtn.addEventListener("click", () => addFriendByName(u.username));
+          row.querySelector(".invite-btn").addEventListener("click", () => {
+            markRecentContact(u.username);
+            socket.emit("send-invite", { targetId: u.id, serverId: currentServerId, room: currentRoom });
+            addSystemMessage(`تم إرسال دعوة إلى ${u.username} للانضمام إلى #${currentRoom}`);
+          });
+          usersListEl.appendChild(row);
+        });
+      }
+    }
+
+    socket.on("users-update", (users) => {
+      latestOnlineUsers = users;
+      renderFriendsAndUsers();
+    });
+
+    socket.on("receive-invite", ({ fromId, fromName, serverId, serverName, room }) => {
+      playBeep(780);
+      markRecentContact(fromName);
+      const card = document.createElement("div");
+      card.className = "invite-card";
+      card.innerHTML = `
+        <div><strong>${fromName}</strong> يدعوك إلى <strong>${serverName}</strong> (#${room})</div>
+        <div class="invite-actions">
+          <button class="accept-btn">قبول</button>
+          <button class="decline-btn">رفض</button>
+        </div>
+      `;
+      card.querySelector(".accept-btn").addEventListener("click", () => {
+        socket.emit("invite-response", { fromId, accepted: true, serverId, room });
+        currentServerId = serverId;
+        currentRoom = room;
+        messagesEl.innerHTML = "";
+        joinLocation("", true);
+        card.remove();
+      });
+      card.querySelector(".decline-btn").addEventListener("click", () => {
+        socket.emit("invite-response", { fromId, accepted: false, serverId, room });
+        card.remove();
+      });
+      invitesBoxEl.appendChild(card);
+    });
+
+    socket.on("invite-accepted", ({ byName, room }) => {
+      markRecentContact(byName);
+      addSystemMessage(`${byName} قبل الدعوة وانضم إلى #${room}`);
+    });
+
+    const settingsModal = document.getElementById("settings-modal");
+    const settingsUsernameInput = document.getElementById("settings-username-input");
+    const settingsThemeSelect = document.getElementById("settings-theme-select");
+    const settingsEnterSend = document.getElementById("settings-enter-send");
+    const settingsSoundEnabled = document.getElementById("settings-sound-enabled");
+
+    document.getElementById("open-settings-btn").addEventListener("click", () => {
+      settingsUsernameInput.value = settings.username;
+      settingsThemeSelect.value = settings.theme;
+      settingsEnterSend.checked = settings.enterToSend;
+      settingsSoundEnabled.checked = settings.soundEnabled;
+      settingsModal.classList.add("open");
+    });
+
+    document.getElementById("close-settings-btn").addEventListener("click", () => settingsModal.classList.remove("open"));
+
+    document.querySelectorAll(".settings-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".settings-tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.getElementById("settings-tab-title").textContent = btn.textContent;
+        document.getElementById("tab-account").style.display = tab === "account" ? "block" : "none";
+        document.getElementById("tab-appearance").style.display = tab === "appearance" ? "block" : "none";
+        document.getElementById("tab-chat").style.display = tab === "chat" ? "block" : "none";
+      });
+    });
+
+    document.getElementById("save-settings-btn").addEventListener("click", () => {
+      settings.username = (settingsUsernameInput.value || "").trim() || "مستخدم";
+      settings.theme = settingsThemeSelect.value;
+      settings.enterToSend = settingsEnterSend.checked;
+      settings.soundEnabled = settingsSoundEnabled.checked;
+      localStorage.setItem("pulsechat_settings", JSON.stringify(settings));
+      syncProfileUI();
+      renderFriendsAndUsers();
+      joinLocation();
+      settingsModal.classList.remove("open");
+    });
+
+    document.getElementById("reset-settings-btn").addEventListener("click", () => {
+      settings = { ...DEFAULT_SETTINGS };
+      localStorage.setItem("pulsechat_settings", JSON.stringify(settings));
+      syncProfileUI();
+      joinLocation();
+    });
+
+    document.getElementById("avatar-trigger").addEventListener("click", () => avatarFileInput.click());
+    document.getElementById("settings-pick-avatar-btn").addEventListener("click", () => avatarFileInput.click());
+
+    avatarFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        myAvatar = reader.result;
+        localStorage.setItem("pulsechat_avatar", myAvatar);
+        syncProfileUI();
+        socket.emit("update-profile", { avatar: myAvatar });
+      };
+      reader.readAsDataURL(file);
+    });
+
+    syncProfileUI();
+    renderFriendsAndUsers();
+    joinLocation();
+  </script>
+</body>
+</html>
